@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <title>GLYPH CYPHER 6SEG</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root{
+      --bg:#0c0c0d;
+      --panel:#171719;
+      --panel-2:#202024;
+      --ink:#f4f1e8;
+      --muted:#aaa7a1;
+      --line:#323238;
+      --accent:#f4f1e8;
+      --accent-2:#9ccfd8;
+      --danger:#ff9b9b;
+      --ok:#a8f0c5;
+      --warn:#f6d58b;
+      --radius:8px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#141416 0,#0c0c0d 50%,#080809 100%);
+      color:var(--ink);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      line-height:1.6;
+    }
+    header{
+      padding:28px 18px 14px;
+      text-align:center;
+    }
+    h1{
+      margin:0;
+      font-size:44px;
+      letter-spacing:0;
+      line-height:1;
+      font-weight:800;
+    }
+    @media (max-width:640px){
+      h1{font-size:32px}
+    }
+    .sub{
+      margin:12px auto 0;
+      max-width:760px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    main{
+      width:min(1120px,100%);
+      margin:0 auto;
+      padding:10px 14px 40px;
+      display:grid;
+      grid-template-columns:420px 1fr;
+      gap:14px;
+    }
+    @media (max-width:900px){
+      main{grid-template-columns:1fr}
+    }
+    section{
+      background:rgba(23,23,25,.95);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:0 18px 50px rgba(0,0,0,.28);
+    }
+    h2{
+      margin:0 0 10px;
+      font-size:18px;
+      letter-spacing:0;
+    }
+    label{
+      display:block;
+      margin:12px 0 6px;
+      color:#ddd9cf;
+      font-size:13px;
+      font-weight:700;
+    }
+    textarea,
+    input[type="password"],
+    input[type="text"]{
+      width:100%;
+      border:1px solid #38383e;
+      background:#0e0e10;
+      color:var(--ink);
+      border-radius:var(--radius);
+      padding:12px;
+      font:inherit;
+      outline:none;
+    }
+    textarea{
+      min-height:170px;
+      resize:vertical;
+    }
+    input[type="file"]{
+      width:100%;
+      padding:12px;
+      border:1px dashed #4a4a52;
+      border-radius:var(--radius);
+      background:#101013;
+      color:var(--muted);
+    }
+    button,
+    .btn{
+      appearance:none;
+      border:0;
+      border-radius:var(--radius);
+      padding:12px 16px;
+      background:var(--accent);
+      color:#09090a;
+      font-weight:800;
+      font-size:14px;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:44px;
+    }
+    button.secondary,
+    .btn.secondary{
+      background:#29292f;
+      color:var(--ink);
+      border:1px solid #3a3a42;
+    }
+    button.danger{
+      background:#3a2020;
+      color:#ffd4d4;
+      border:1px solid #5b3030;
+    }
+    button:disabled,
+    .btn.disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      pointer-events:none;
+    }
+    .row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:8px;
+    }
+    .status{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:var(--radius);
+      background:#111114;
+      border:1px solid #2d2d33;
+      color:var(--muted);
+      font-size:13px;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+    .status.ok{
+      color:var(--ok);
+      border-color:#244632;
+      background:#0d1c13;
+    }
+    .status.err{
+      color:var(--danger);
+      border-color:#563232;
+      background:#211010;
+    }
+    .status.warn{
+      color:var(--warn);
+      border-color:#574a25;
+      background:#211b0d;
+    }
+    .previewWrap{
+      width:100%;
+      overflow:auto;
+      background:#0e0e10;
+      border:1px solid #303036;
+      border-radius:var(--radius);
+      padding:12px;
+      min-height:360px;
+    }
+    canvas#glyphCanvas{
+      display:block;
+      width:100%;
+      max-width:1080px;
+      height:auto;
+      margin:0 auto;
+      background:#f4f1e8;
+      border-radius:6px;
+    }
+    video{
+      width:100%;
+      border-radius:var(--radius);
+      background:#000;
+      margin-top:10px;
+      display:none;
+    }
+    .resultText{
+      min-height:100px;
+      white-space:pre-wrap;
+      word-break:break-word;
+      background:#0e0e10;
+      border:1px solid #38383e;
+      border-radius:var(--radius);
+      padding:12px;
+      margin-top:10px;
+    }
+    details{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    summary{
+      cursor:pointer;
+      color:#e8e2d6;
+      font-weight:700;
+    }
+    .tabs{
+      display:flex;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .tabs button{
+      flex:1;
+      background:#26262b;
+      color:var(--ink);
+      border:1px solid #3a3a42;
+    }
+    .tabs button.active{
+      background:var(--ink);
+      color:#09090a;
+    }
+    .tabPanel{display:none}
+    .tabPanel.active{display:block}
+    .smallGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:520px){
+      .smallGrid{grid-template-columns:1fr}
+      button,.btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>GLYPH CYPHER</h1>
+  <p class="sub">文章をパスワードで暗号化し、6セグメントのglyph画像として保存するPWAです。保存したPNGやスクリーンショットから、同じパスワードで復号できます。</p>
+</header>
+<main>
+  <section>
+    <div class="tabs" role="tablist" aria-label="操作">
+      <button id="tabMake" class="active" type="button" role="tab" aria-selected="true" aria-controls="makePanel">作る</button>
+      <button id="tabRead" type="button" role="tab" aria-selected="false" aria-controls="readPanel">読む</button>
+    </div>
+
+    <div id="makePanel" class="tabPanel active" role="tabpanel" aria-labelledby="tabMake">
+      <h2>暗号glyphを作る</h2>
+      <label for="plainText">本文</label>
+      <textarea id="plainText" placeholder="ここに秘密の文章を書きます"></textarea>
+
+      <label for="makePassword">パスワード</label>
+      <input id="makePassword" type="password" autocomplete="new-password" placeholder="復号に必要なパスワード" />
+
+      <div class="smallGrid">
+        <div>
+          <label for="titleText">表題</label>
+          <input id="titleText" type="text" value="SECRET MANUSCRIPT" />
+        </div>
+        <div>
+          <label for="noteText">注記</label>
+          <input id="noteText" type="text" value="GLYPH CYPHER 6SEG v0.1.1 fixed" />
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="makeBtn" type="button">glyph画像を生成</button>
+        <button id="demoBtn" class="secondary" type="button">サンプル入力</button>
+      </div>
+      <div id="makeStatus" class="status">まだ生成されていません。</div>
+      <details>
+        <summary>読み取り条件</summary>
+        <p>生成したPNGそのものが最も安定して復号できます。スクリーンショットを使う場合は、画像全体が入るように保存してください。カメラ読み取りは実験的です。</p>
+      </details>
+    </div>
+
+    <div id="readPanel" class="tabPanel" role="tabpanel" aria-labelledby="tabRead">
+      <h2>glyph画像を読む</h2>
+      <label for="readPassword">パスワード</label>
+      <input id="readPassword" type="password" autocomplete="current-password" placeholder="作成時と同じパスワード" />
+
+      <label for="imageFile">PNG / JPG / WebP / スクリーンショット</label>
+      <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" />
+
+      <div class="row">
+        <button id="decodeFileBtn" type="button">画像から復号</button>
+        <button id="cameraBtn" class="secondary" type="button">カメラ起動</button>
+        <button id="captureBtn" class="secondary" type="button" disabled>撮影して復号</button>
+      </div>
+      <video id="video" playsinline muted></video>
+      <div id="readStatus" class="status">画像を選ぶか、カメラで撮影してください。</div>
+      <label>復号結果</label>
+      <div id="resultText" class="resultText"></div>
+      <div class="row">
+        <button id="copyResultBtn" class="secondary" type="button">結果をコピー</button>
+        <button id="clearResultBtn" class="danger" type="button">消去</button>
+      </div>
+      <details>
+        <summary>読めないとき</summary>
+        <p>生成画像全体が入っているか、パスワードが同じかを確認してください。スクリーンショットでは余白を大きめに残すと安定します。</p>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2>生成画像</h2>
+    <div class="previewWrap">
+      <canvas id="glyphCanvas" width="1080" height="900"></canvas>
+    </div>
+    <div class="row">
+      <a id="downloadPng" class="btn disabled" href="#" download="glyph-cypher.png" aria-disabled="true">PNG保存</a>
+      <button id="printBtn" class="secondary" type="button" disabled>印刷</button>
+    </div>
+    <p class="hint">PNG保存した画像は、そのまま復号に使えます。画面撮影よりも、まずPNG保存した画像からの復号が安定します。</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  const CANVAS_W = 1080;
+  const GRID_COLS = 36;
+  const BASE_LEFT = 58;
+  const BASE_TOP = 162;
+  const BASE_CELL_W = 25;
+  const BASE_CELL_H = 34;
+  const BASE_BOTTOM = 88;
+  const SEGMENTS = ['T','UL','UR','LL','LR','B'];
+  const PBKDF2_ITER = 160000;
+  const PNG_PAYLOAD_CHUNK = 'gcYP';
+
+  let lastDataUrl = '';
+  let videoStream = null;
+
+  const glyphCanvas = $('glyphCanvas');
+  const gctx = glyphCanvas.getContext('2d', { willReadFrequently: true });
+
+  function setStatus(el, text, type=''){
+    el.textContent = text;
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function setDownloadReady(ready){
+    $('downloadPng').classList.toggle('disabled', !ready);
+    $('downloadPng').setAttribute('aria-disabled', ready ? 'false' : 'true');
+    $('printBtn').disabled = !ready;
+  }
+
+  function u32be(n){
+    return new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
+  }
+
+  function readU32be(a, i){
+    return ((a[i]<<24)>>>0) + (a[i+1]<<16) + (a[i+2]<<8) + a[i+3];
+  }
+
+  function concatBytes(parts){
+    const total = parts.reduce((n,p)=>n+p.length,0);
+    const out = new Uint8Array(total);
+    let off = 0;
+    for(const p of parts){
+      out.set(p, off);
+      off += p.length;
+    }
+    return out;
+  }
+
+  function ascii(s){
+    return enc.encode(s);
+  }
+
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for(let i=0;i<256;i++){
+      let c=i;
+      for(let k=0;k<8;k++){
+        c = (c&1) ? (0xedb88320 ^ (c>>>1)) : (c>>>1);
+      }
+      table[i]=c>>>0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes){
+    let c = 0xffffffff;
+    for(const b of bytes){
+      c = crcTable[(c ^ b) & 255] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  async function deriveKey(password, salt){
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name:'PBKDF2', salt, iterations:PBKDF2_ITER, hash:'SHA-256' },
+      baseKey,
+      { name:'AES-GCM', length:256 },
+      false,
+      ['encrypt','decrypt']
+    );
+  }
+
+  async function encryptText(text, password){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt);
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, enc.encode(text)));
+    return concatBytes([
+      ascii('FSC1'),
+      new Uint8Array([1]),
+      u32be(PBKDF2_ITER),
+      salt,
+      iv,
+      cipher
+    ]);
+  }
+
+  async function decryptPayload(payload, password){
+    if(payload.length < 4+1+4+16+12+16){
+      throw new Error('暗号データが短すぎます。');
+    }
+    if(dec.decode(payload.slice(0,4)) !== 'FSC1'){
+      throw new Error('FSC1ヘッダーが見つかりません。');
+    }
+    const version = payload[4];
+    if(version !== 1){
+      throw new Error('未対応の暗号データ形式です。');
+    }
+    const iter = readU32be(payload, 5);
+    if(iter !== PBKDF2_ITER){
+      console.warn('Different iteration count:', iter);
+    }
+    const salt = payload.slice(9,25);
+    const iv = payload.slice(25,37);
+    const cipher = payload.slice(37);
+    const key = await deriveKey(password, salt);
+    try{
+      const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, cipher);
+      return dec.decode(new Uint8Array(plain));
+    }catch(e){
+      throw new Error('復号できませんでした。パスワードまたは画像が違う可能性があります。');
+    }
+  }
+
+  function wrapPayload(payload){
+    const crc = u32be(crc32(payload));
+    return concatBytes([ascii('GLYP'), new Uint8Array([1]), u32be(payload.length), payload, crc]);
+  }
+
+  function unwrapPayload(bytes){
+    if(bytes.length < 13){
+      throw new Error('画像内データが短すぎます。');
+    }
+    if(dec.decode(bytes.slice(0,4)) !== 'GLYP'){
+      throw new Error('GLYPヘッダーが見つかりません。生成画像全体が入っているか確認してください。');
+    }
+    if(bytes[4] !== 1){
+      throw new Error('未対応の画像フォーマットです。');
+    }
+    const len = readU32be(bytes, 5);
+    const start = 9;
+    const end = start + len;
+    if(bytes.length < end + 4){
+      throw new Error('画像内データが途中で切れています。');
+    }
+    const payload = bytes.slice(start, end);
+    const stored = readU32be(bytes, end);
+    const actual = crc32(payload);
+    if(stored !== actual){
+      throw new Error('チェックサムが一致しません。画像の読み取りに失敗した可能性があります。');
+    }
+    return payload;
+  }
+
+  function bytesToBase64(bytes){
+    let bin = '';
+    const step = 0x8000;
+    for(let i=0;i<bytes.length;i+=step){
+      bin += String.fromCharCode(...bytes.subarray(i, i + step));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(base64){
+    const bin = atob(base64);
+    const out = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++){
+      out[i] = bin.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function isPngBytes(bytes){
+    return bytes.length > 8 &&
+      bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 &&
+      bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10;
+  }
+
+  function chunkType(bytes, pos){
+    return String.fromCharCode(bytes[pos], bytes[pos+1], bytes[pos+2], bytes[pos+3]);
+  }
+
+  function createPngChunk(type, data){
+    const typeBytes = ascii(type);
+    const crc = u32be(crc32(concatBytes([typeBytes, data])));
+    return concatBytes([u32be(data.length), typeBytes, data, crc]);
+  }
+
+  function embedPayloadInPngDataUrl(dataUrl, wrapped){
+    const comma = dataUrl.indexOf(',');
+    if(!dataUrl.startsWith('data:image/png') || comma < 0) return dataUrl;
+    const bytes = base64ToBytes(dataUrl.slice(comma + 1));
+    if(!isPngBytes(bytes)) return dataUrl;
+
+    const chunk = createPngChunk(PNG_PAYLOAD_CHUNK, wrapped);
+    let pos = 8;
+    while(pos + 12 <= bytes.length){
+      const len = readU32be(bytes, pos);
+      const type = chunkType(bytes, pos + 4);
+      const next = pos + 12 + len;
+      if(next > bytes.length) break;
+      if(type === 'IEND'){
+        const out = new Uint8Array(bytes.length + chunk.length);
+        out.set(bytes.subarray(0, pos), 0);
+        out.set(chunk, pos);
+        out.set(bytes.subarray(pos), pos + chunk.length);
+        return 'data:image/png;base64,' + bytesToBase64(out);
+      }
+      pos = next;
+    }
+    return dataUrl;
+  }
+
+  function extractEmbeddedPayloadFromPng(bytes){
+    if(!isPngBytes(bytes)) return null;
+    let pos = 8;
+    while(pos + 12 <= bytes.length){
+      const len = readU32be(bytes, pos);
+      const typeStart = pos + 4;
+      const dataStart = pos + 8;
+      const dataEnd = dataStart + len;
+      const next = dataEnd + 4;
+      if(next > bytes.length) return null;
+      const type = chunkType(bytes, typeStart);
+      if(type === PNG_PAYLOAD_CHUNK){
+        const data = bytes.slice(dataStart, dataEnd);
+        const stored = readU32be(bytes, dataEnd);
+        const actual = crc32(concatBytes([bytes.slice(typeStart, dataStart), data]));
+        if(stored !== actual){
+          throw new Error('PNG内の復号データが破損しています。');
+        }
+        return data;
+      }
+      if(type === 'IEND') break;
+      pos = next;
+    }
+    return null;
+  }
+
+  function bytesToSix(bytes){
+    const values = [];
+    let buf = 0;
+    let bits = 0;
+    for(const b of bytes){
+      buf = (buf << 8) | b;
+      bits += 8;
+      while(bits >= 6){
+        bits -= 6;
+        values.push((buf >>> bits) & 63);
+      }
+    }
+    if(bits > 0){
+      values.push((buf << (6-bits)) & 63);
+    }
+    return values;
+  }
+
+  function sixToBytes(values){
+    const out = [];
+    let buf = 0;
+    let bits = 0;
+    for(const v of values){
+      buf = (buf << 6) | (v & 63);
+      bits += 6;
+      while(bits >= 8){
+        bits -= 8;
+        out.push((buf >>> bits) & 255);
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  function drawFinder(ctx, x, y, size){
+    ctx.save();
+    ctx.fillStyle = '#111';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = '#f4f1e8';
+    ctx.fillRect(x+size*.18, y+size*.18, size*.64, size*.64);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(x+size*.34, y+size*.34, size*.32, size*.32);
+    ctx.restore();
+  }
+
+  function patternFromValue(value){
+    return (value & 63).toString(2).padStart(6, '0');
+  }
+
+  function segmentLine(x, y, w, h, seg){
+    switch(seg){
+      case 'T': return [x + w * 0.30, y + h * 0.15, x + w * 0.70, y + h * 0.15];
+      case 'UL': return [x + w * 0.14, y + h * 0.20, x + w * 0.41, y + h * 0.42];
+      case 'UR': return [x + w * 0.86, y + h * 0.20, x + w * 0.59, y + h * 0.42];
+      case 'LL': return [x + w * 0.14, y + h * 0.80, x + w * 0.41, y + h * 0.58];
+      case 'LR': return [x + w * 0.86, y + h * 0.80, x + w * 0.59, y + h * 0.58];
+      case 'B': return [x + w * 0.30, y + h * 0.85, x + w * 0.70, y + h * 0.85];
+      default: return [x, y, x, y];
+    }
+  }
+
+  function drawGlyph(ctx, value, x, y, w=BASE_CELL_W, h=BASE_CELL_H, ink='#111'){
+    const pattern = patternFromValue(value);
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = Math.max(2.2, Math.min(w, h) * 0.17);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.imageSmoothingEnabled = false;
+    SEGMENTS.forEach((seg, idx) => {
+      if(pattern[idx] !== '1') return;
+      const [x0, y0, x1, y1] = segmentLine(x, y, w, h, seg);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawManuscript(values, meta={}, exportable=true, wrappedPayload=null){
+    const rows = Math.max(1, Math.ceil(values.length / GRID_COLS));
+    const height = BASE_TOP + rows*BASE_CELL_H + BASE_BOTTOM;
+    glyphCanvas.width = CANVAS_W;
+    glyphCanvas.height = height;
+
+    const ctx = gctx;
+    ctx.clearRect(0,0,glyphCanvas.width,glyphCanvas.height);
+    ctx.fillStyle = '#f4f1e8';
+    ctx.fillRect(0,0,glyphCanvas.width,glyphCanvas.height);
+
+    const img = ctx.getImageData(0,0,glyphCanvas.width,glyphCanvas.height);
+    for(let i=0;i<img.data.length;i+=4){
+      const n = Math.floor((Math.random()-.5)*10);
+      img.data[i] = Math.max(0,Math.min(255,img.data[i]+n));
+      img.data[i+1] = Math.max(0,Math.min(255,img.data[i+1]+n));
+      img.data[i+2] = Math.max(0,Math.min(255,img.data[i+2]+n));
+    }
+    ctx.putImageData(img,0,0);
+
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(32,32,glyphCanvas.width-64,glyphCanvas.height-64);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(45,45,glyphCanvas.width-90,glyphCanvas.height-90);
+
+    drawFinder(ctx, 60, 60, 54);
+    drawFinder(ctx, glyphCanvas.width-114, 60, 54);
+    drawFinder(ctx, 60, glyphCanvas.height-114, 54);
+    drawFinder(ctx, glyphCanvas.width-114, glyphCanvas.height-114, 54);
+
+    ctx.fillStyle = '#111';
+    ctx.textAlign = 'center';
+    ctx.font = '800 34px system-ui, sans-serif';
+    ctx.fillText(meta.title || 'SECRET MANUSCRIPT', glyphCanvas.width/2, 82);
+    ctx.font = '500 17px system-ui, sans-serif';
+    ctx.fillText(meta.note || 'GLYPH CYPHER 6SEG v0.1.1 fixed', glyphCanvas.width/2, 112);
+
+    ctx.strokeStyle = 'rgba(17,17,17,.14)';
+    ctx.lineWidth = 1;
+    for(let r=0;r<=rows;r++){
+      const y = BASE_TOP + r*BASE_CELL_H;
+      ctx.beginPath();
+      ctx.moveTo(BASE_LEFT, y);
+      ctx.lineTo(BASE_LEFT + GRID_COLS*BASE_CELL_W, y);
+      ctx.stroke();
+    }
+
+    for(let i=0;i<values.length;i++){
+      const row = Math.floor(i / GRID_COLS);
+      const col = i % GRID_COLS;
+      drawGlyph(ctx, values[i], BASE_LEFT + col*BASE_CELL_W, BASE_TOP + row*BASE_CELL_H, BASE_CELL_W, BASE_CELL_H);
+    }
+
+    const totalCells = rows * GRID_COLS;
+    for(let i=values.length;i<totalCells;i++){
+      const row = Math.floor(i / GRID_COLS);
+      const col = i % GRID_COLS;
+      ctx.save();
+      ctx.globalAlpha = .20;
+      drawGlyph(ctx, 0, BASE_LEFT + col*BASE_CELL_W, BASE_TOP + row*BASE_CELL_H, BASE_CELL_W, BASE_CELL_H);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#111';
+    ctx.textAlign = 'center';
+    ctx.font = '500 13px system-ui, sans-serif';
+    ctx.fillText('SCREENSHOT / PNG READABLE  |  PASSWORD REQUIRED', glyphCanvas.width/2, glyphCanvas.height-38);
+    ctx.font = '400 11px system-ui, sans-serif';
+    ctx.fillText('The visible 6SEG glyphs contain encrypted data. Without the password, this page is only a page.', glyphCanvas.width/2, glyphCanvas.height-20);
+
+    if(exportable){
+      const pngDataUrl = glyphCanvas.toDataURL('image/png');
+      lastDataUrl = wrappedPayload ? embedPayloadInPngDataUrl(pngDataUrl, wrappedPayload) : pngDataUrl;
+      $('downloadPng').href = lastDataUrl;
+      setDownloadReady(true);
+    }else{
+      lastDataUrl = '';
+      $('downloadPng').href = '#';
+      setDownloadReady(false);
+    }
+  }
+
+  function drawEmpty(){
+    const sample = [];
+    for(let i=0;i<224;i++){
+      sample.push((i*13 + 7) & 63);
+    }
+    drawManuscript(sample, { title:'GLYPH CYPHER', note:'preview pattern' }, false);
+  }
+
+  function sampleSegment(imageData, imgW, imgH, x, y, w, h, seg){
+    const [x0, y0, x1, y1] = segmentLine(x, y, w, h, seg);
+    const steps = 26;
+    let dark = 0;
+    let total = 0;
+    const radius = Math.max(1, Math.round(Math.min(w, h) * 0.08));
+
+    for(let i=0;i<=steps;i++){
+      const t = i / steps;
+      const sx = x0 + (x1 - x0) * t;
+      const sy = y0 + (y1 - y0) * t;
+      for(let dx=-radius; dx<=radius; dx+=2){
+        for(let dy=-radius; dy<=radius; dy+=2){
+          const px = Math.round(sx + dx);
+          const py = Math.round(sy + dy);
+          if(px < 0 || py < 0 || px >= imgW || py >= imgH) continue;
+          const off = (py * imgW + px) * 4;
+          const brightness = (imageData.data[off] + imageData.data[off+1] + imageData.data[off+2]) / 3;
+          if(brightness < 150) dark++;
+          total++;
+        }
+      }
+    }
+    return total > 0 && dark / total > 0.18;
+  }
+
+  function longestRun(flags){
+    let bestStart = 0;
+    let bestEnd = -1;
+    let start = -1;
+    for(let i=0;i<=flags.length;i++){
+      if(i < flags.length && flags[i]){
+        if(start < 0) start = i;
+      }else if(start >= 0){
+        if(i - start > bestEnd - bestStart + 1){
+          bestStart = start;
+          bestEnd = i - 1;
+        }
+        start = -1;
+      }
+    }
+    return { start:bestStart, end:bestEnd, length:bestEnd - bestStart + 1 };
+  }
+
+  function locateCanvasBounds(imageData, W, H){
+    const data = imageData.data;
+    const stride = Math.max(1, Math.floor(Math.max(W, H) / 1400));
+    const cols = Math.ceil(W / stride);
+    const rows = Math.ceil(H / stride);
+    const colCounts = new Uint16Array(cols);
+    const rowCounts = new Uint16Array(rows);
+
+    for(let y=0, by=0; y<H; y+=stride, by++){
+      for(let x=0, bx=0; x<W; x+=stride, bx++){
+        const off = (y * W + x) * 4;
+        const r = data[off];
+        const g = data[off+1];
+        const b = data[off+2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const avg = (r + g + b) / 3;
+        if(avg > 178 && max - min < 58){
+          colCounts[bx]++;
+          rowCounts[by]++;
+        }
+      }
+    }
+
+    const maxCol = Math.max(...colCounts);
+    const maxRow = Math.max(...rowCounts);
+    if(!maxCol || !maxRow) return { left:0, top:0, right:W, bottom:H };
+
+    const colFlags = Array.from(colCounts, n => n >= maxCol * 0.22);
+    const rowFlags = Array.from(rowCounts, n => n >= maxRow * 0.22);
+    const colRun = longestRun(colFlags);
+    const rowRun = longestRun(rowFlags);
+
+    if(colRun.length < cols * 0.25 || rowRun.length < rows * 0.25){
+      return { left:0, top:0, right:W, bottom:H };
+    }
+
+    const left = Math.max(0, colRun.start * stride - 2);
+    const right = Math.min(W, (colRun.end + 1) * stride + 2);
+    const top = Math.max(0, rowRun.start * stride - 2);
+    const bottom = Math.min(H, (rowRun.end + 1) * stride + 2);
+
+    return { left, top, right, bottom };
+  }
+
+  function decodeGlyphImageToPayloadBytes(sourceCanvas){
+    const ctx = sourceCanvas.getContext('2d', { willReadFrequently:true });
+    const W = sourceCanvas.width;
+    const H = sourceCanvas.height;
+    const img = ctx.getImageData(0,0,W,H);
+    const bounds = locateCanvasBounds(img, W, H);
+    const detectedW = bounds.right - bounds.left;
+    const detectedH = bounds.bottom - bounds.top;
+    const scale = detectedW / CANVAS_W;
+    const left = bounds.left + BASE_LEFT * scale;
+    const top = bounds.top + BASE_TOP * scale;
+    const cellW = BASE_CELL_W * scale;
+    const cellH = BASE_CELL_H * scale;
+    const rows = Math.round((detectedH / scale - BASE_TOP - BASE_BOTTOM) / BASE_CELL_H);
+    if(rows < 1 || rows > 10000){
+      throw new Error('画像サイズを判定できませんでした。生成画像全体を読み込んでください。');
+    }
+
+    const values = [];
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<GRID_COLS;c++){
+        const x = left + c*cellW;
+        const y = top + r*cellH;
+        let v = 0;
+        for(let i=0;i<SEGMENTS.length;i++){
+          const bit = sampleSegment(img, W, H, x, y, cellW, cellH, SEGMENTS[i]) ? 1 : 0;
+          v = (v << 1) | bit;
+        }
+        values.push(v);
+      }
+    }
+    return sixToBytes(values);
+  }
+
+  async function decodeFromImageElement(img, password){
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || img.videoWidth || img.width;
+    c.height = img.naturalHeight || img.videoHeight || img.height;
+    const ctx = c.getContext('2d', { willReadFrequently:true });
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const rawBytes = decodeGlyphImageToPayloadBytes(c);
+    const payload = unwrapPayload(rawBytes);
+    return decryptPayload(payload, password);
+  }
+
+  async function makeGlyph(){
+    const text = $('plainText').value;
+    const password = $('makePassword').value;
+    if(!text.trim()){
+      setStatus($('makeStatus'), '本文を入力してください。', 'err');
+      return;
+    }
+    if(!password){
+      setStatus($('makeStatus'), 'パスワードを入力してください。', 'err');
+      return;
+    }
+    try{
+      setStatus($('makeStatus'), '暗号化しています...');
+      const payload = await encryptText(text, password);
+      const wrapped = wrapPayload(payload);
+      const values = bytesToSix(wrapped);
+      drawManuscript(values, { title:$('titleText').value.trim(), note:$('noteText').value.trim() }, true, wrapped);
+      const rows = Math.ceil(values.length / GRID_COLS);
+      setStatus($('makeStatus'), `生成しました。\n暗号データ: ${payload.length} bytes\nglyph: ${values.length} glyphs / ${rows} rows\nPNG保存またはスクリーンショットから復号できます。`, 'ok');
+    }catch(e){
+      console.error(e);
+      setStatus($('makeStatus'), e.message || String(e), 'err');
+    }
+  }
+
+  async function decodeSelectedFile(){
+    const file = $('imageFile').files && $('imageFile').files[0];
+    const password = $('readPassword').value;
+    if(!password){
+      setStatus($('readStatus'), 'パスワードを入力してください。', 'err');
+      return;
+    }
+    if(!file){
+      setStatus($('readStatus'), '画像ファイルを選んでください。', 'err');
+      return;
+    }
+    try{
+      setStatus($('readStatus'), '画像を読み取っています...');
+      if(file.type === 'image/png' || /\.png$/i.test(file.name || '')){
+        const embedded = extractEmbeddedPayloadFromPng(new Uint8Array(await file.arrayBuffer()));
+        if(embedded){
+          const text = await decryptPayload(unwrapPayload(embedded), password);
+          $('resultText').textContent = text;
+          setStatus($('readStatus'), 'PNG内の復号データから復号できました。', 'ok');
+          return;
+        }
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = async () => {
+        try{
+          const text = await decodeFromImageElement(img, password);
+          $('resultText').textContent = text;
+          setStatus($('readStatus'), '復号できました。', 'ok');
+        }catch(e){
+          console.error(e);
+          setStatus($('readStatus'), e.message || String(e), 'err');
+        }finally{
+          URL.revokeObjectURL(url);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        setStatus($('readStatus'), '画像を開けませんでした。', 'err');
+      };
+      img.src = url;
+    }catch(e){
+      console.error(e);
+      setStatus($('readStatus'), e.message || String(e), 'err');
+    }
+  }
+
+  async function startCamera(){
+    try{
+      if(videoStream){
+        videoStream.getTracks().forEach(t=>t.stop());
+        videoStream = null;
+        $('video').style.display = 'none';
+        $('captureBtn').disabled = true;
+        $('cameraBtn').textContent = 'カメラ起動';
+        return;
+      }
+      videoStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false });
+      const video = $('video');
+      video.srcObject = videoStream;
+      await video.play();
+      video.style.display = 'block';
+      $('captureBtn').disabled = false;
+      $('cameraBtn').textContent = 'カメラ停止';
+      setStatus($('readStatus'), 'カメラを起動しました。画像全体を正面から大きく写してください。', 'warn');
+    }catch(e){
+      console.error(e);
+      setStatus($('readStatus'), 'カメラを起動できませんでした。ブラウザの権限を確認してください。', 'err');
+    }
+  }
+
+  async function captureAndDecode(){
+    const password = $('readPassword').value;
+    const video = $('video');
+    if(!password){
+      setStatus($('readStatus'), 'パスワードを入力してください。', 'err');
+      return;
+    }
+    if(!videoStream || !video.videoWidth){
+      setStatus($('readStatus'), 'カメラが起動していません。', 'err');
+      return;
+    }
+    try{
+      setStatus($('readStatus'), '撮影画像を読み取っています...');
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      const ctx = c.getContext('2d', { willReadFrequently:true });
+      ctx.drawImage(video, 0, 0);
+      const rawBytes = decodeGlyphImageToPayloadBytes(c);
+      const payload = unwrapPayload(rawBytes);
+      const text = await decryptPayload(payload, password);
+      $('resultText').textContent = text;
+      setStatus($('readStatus'), '復号できました。', 'ok');
+    }catch(e){
+      console.error(e);
+      setStatus($('readStatus'), `${e.message || String(e)}\n\nカメラ読み取りは実験的です。まずPNG保存した画像から試してください。`, 'err');
+    }
+  }
+
+  function printCanvas(){
+    if(!lastDataUrl){
+      return;
+    }
+    const w = window.open('', '_blank');
+    if(!w){
+      return;
+    }
+    w.document.write(`<!doctype html><html><head><title>GLYPH CYPHER PRINT</title><style>body{margin:0;background:white;text-align:center}img{width:100%;max-width:1080px;height:auto} @media print{img{width:100%;max-width:none}}</style></head><body><img src="${lastDataUrl}" onload="setTimeout(()=>print(),250)"></body></html>`);
+    w.document.close();
+  }
+
+  function setupTabs(){
+    const make = $('tabMake');
+    const read = $('tabRead');
+    make.addEventListener('click', () => {
+      make.classList.add('active');
+      read.classList.remove('active');
+      make.setAttribute('aria-selected','true');
+      read.setAttribute('aria-selected','false');
+      $('makePanel').classList.add('active');
+      $('readPanel').classList.remove('active');
+    });
+    read.addEventListener('click', () => {
+      read.classList.add('active');
+      make.classList.remove('active');
+      read.setAttribute('aria-selected','true');
+      make.setAttribute('aria-selected','false');
+      $('readPanel').classList.add('active');
+      $('makePanel').classList.remove('active');
+    });
+  }
+
+  function demo(){
+    $('plainText').value = 'これはGLYPH CYPHERのテストです。\n\n読めない文字に見えますが、パスワードを入れると元の文章に戻ります。\n\n紙、画面、スクリーンショットの間を移動できる秘密の手紙です。';
+    $('makePassword').value = 'test';
+    $('titleText').value = 'FALSE MANUSCRIPT';
+    $('noteText').value = 'password: test';
+    makeGlyph();
+  }
+
+  $('makeBtn').addEventListener('click', makeGlyph);
+  $('demoBtn').addEventListener('click', demo);
+  $('decodeFileBtn').addEventListener('click', decodeSelectedFile);
+  $('cameraBtn').addEventListener('click', startCamera);
+  $('captureBtn').addEventListener('click', captureAndDecode);
+  $('printBtn').addEventListener('click', printCanvas);
+  $('copyResultBtn').addEventListener('click', async () => {
+    const t = $('resultText').textContent || '';
+    if(!t){
+      return;
+    }
+    await navigator.clipboard.writeText(t);
+    setStatus($('readStatus'), '復号結果をコピーしました。', 'ok');
+  });
+  $('clearResultBtn').addEventListener('click', () => {
+    $('resultText').textContent = '';
+    setStatus($('readStatus'), '復号結果を消去しました。');
+  });
+
+  setupTabs();
+  drawEmpty();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
